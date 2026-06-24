@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VPS 看机选机工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+    <div class="app-shell compact-shell">
+      <aside class="side-rail" aria-label="页面导航">
+        <div class="brand-mark">
+          <span class="brand-icon" aria-hidden="true">V</span>
+          <div>
+            <p>VPS Lens</p>
+            <small>看机选机</small>
+          </div>
+        </div>
+        <nav class="rail-nav" aria-label="视图切换">
+          <button class="rail-link active" type="button" data-view="list">
+            <span class="icon home" aria-hidden="true"></span>
+            <span>筛选</span>
+          </button>
+          <button class="rail-link" type="button" data-view="radar">
+            <span class="icon radar" aria-hidden="true"></span>
+            <span>六维图</span>
+          </button>
+        </nav>
+        <div class="rail-note">
+          <span></span>
+          <p>用筛选收敛产品池，再用候选和排除完成最终取舍。</p>
+        </div>
+      </aside>
+
+      <main class="workspace tool-workspace">
+        <section id="listView" class="view-panel active" data-view-panel="list">
+          <section id="selector" class="filter-panel glass-panel">
+            <div class="panel-title">
+              <div>
+                <span>Filter</span>
+                <h1>产品筛选</h1>
+              </div>
+              <button id="resetFilters" class="icon-button" type="button" title="清空筛选">
+                <span class="icon refresh" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="filter-summary">
+              <strong id="matchCount">0</strong>
+              <span>条匹配产品</span>
+            </div>
+
+            <label class="search-box" for="searchInput">
+              <span class="icon search" aria-hidden="true"></span>
+              <input id="searchInput" type="search" placeholder="搜索商家、产品线、地区、线路关键词" autocomplete="off" />
+            </label>
+
+            <div id="activeTags" class="active-tags"></div>
+            <div class="filter-groups" id="filterGroups"></div>
+          </section>
+
+          <section class="decision-strip glass-panel">
+            <div>
+              <span>Decision</span>
+              <strong id="candidateCount">0</strong>
+              <small>候选</small>
+            </div>
+            <div>
+              <span>Excluded</span>
+              <strong id="excludedCount">0</strong>
+              <small>排除</small>
+            </div>
+            <div id="decisionHint" class="decision-hint">点击产品卡片里的按钮，把值得继续看的机器加入候选。</div>
+          </section>
+
+          <section id="products" class="products-panel">
+            <div class="section-head compact">
+              <div>
+                <span>Products</span>
+                <h2>产品池</h2>
+              </div>
+              <div class="toolbar">
+                <label class="select-label">
+                  <span>排序</span>
+                  <select id="sortSelect">
+                    <option value="smart">推荐优先</option>
+                    <option value="score">综合评分</option>
+                    <option value="tier">T 级别</option>
+                    <option value="price">价格下限</option>
+                    <option value="merchant">商家名称</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="productGrid" class="product-grid"></div>
+          </section>
+        </section>
+
+        <section id="radarView" class="view-panel radar-view" data-view-panel="radar">
+          <div class="radar-toolbar glass-panel">
+            <div class="section-head compact">
+              <div>
+                <span>Radar</span>
+                <h2>六维图总览</h2>
+              </div>
+              <div class="toolbar radar-controls">
+                <label class="select-label">
+                  <span>第一优先级</span>
+                  <select id="priorityOne"></select>
+                </label>
+                <label class="select-label">
+                  <span>第二优先级</span>
+                  <select id="priorityTwo"></select>
+                </label>
+                <label class="select-label">
+                  <span>第三优先级</span>
+                  <select id="priorityThree"></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="radar-summary">
+              <strong id="radarCount">0</strong>
+              <span>张六维图</span>
+              <button id="backToList" class="ghost-action compact-action" type="button">返回筛选</button>
+            </div>
+
+            <div class="radar-filter-bar">
+              <label class="select-label">
+                <span>范围</span>
+                <select id="radarScope">
+                  <option value="matched">当前筛选结果</option>
+                  <option value="all">全量产品</option>
+                  <option value="candidates">只看候选</option>
+                  <option value="notExcluded">隐藏排除</option>
+                </select>
+              </label>
+              <label class="select-label">
+                <span>档位</span>
+                <select id="radarTier">
+                  <option value="all">全部</option>
+                  <option value="premium">T0/T0.5</option>
+                  <option value="t1plus">T1 以上</option>
+                  <option value="playable">T2 及以下</option>
+                </select>
+              </label>
+              <label class="select-label">
+                <span>地区</span>
+                <select id="radarRegion"></select>
+              </label>
+              <label class="select-label">
+                <span>具体地区</span>
+                <select id="radarPlace"></select>
+              </label>
+              <label class="select-label">
+                <span>用途/标签</span>
+                <select id="radarTag"></select>
+              </label>
+              <label class="select-label">
+                <span>价格</span>
+                <select id="radarPrice">
+                  <option value="all">不限</option>
+                  <option value="under5">$5 以下</option>
+                  <option value="under10">$10 以下</option>
+                  <option value="under20">$20 以下</option>
+                  <option value="under50">$50 以下</option>
+                  <option value="priced">有明确价格</option>
+                  <option value="unknown">价格待复核</option>
+                </select>
+              </label>
+              <label class="select-label">
+                <span>强项维度</span>
+                <select id="radarStrength">
+                  <option value="all">不限</option>
+                  <option value="brand">品牌 5 分</option>
+                  <option value="reputation">口碑 5 分</option>
+                  <option value="route">线路 5 分</option>
+                  <option value="stability">稳定 5 分</option>
+                  <option value="ip">IP 5 分</option>
+                  <option value="upstream">上游 5 分</option>
+                </select>
+              </label>
+              <label class="select-label">
+                <span>分数门槛</span>
+                <select id="radarScoreFloor">
+                  <option value="0">不限</option>
+                  <option value="3.5">综合 3.5+</option>
+                  <option value="4">综合 4.0+</option>
+                  <option value="4.5">综合 4.5+</option>
+                  <option value="all4">六维均 4+</option>
+                </select>
+              </label>
+              <label class="select-label">
+                <span>短板视角</span>
+                <select id="radarWeakness">
+                  <option value="none">不限</option>
+                  <option value="ip">IP 低于 4</option>
+                  <option value="stability">稳定低于 4</option>
+                  <option value="route">线路低于 4</option>
+                  <option value="upstream">上游低于 4</option>
+                </select>
+              </label>
+              <label class="select-label radar-keyword">
+                <span>关键词</span>
+                <input id="radarSearch" type="search" placeholder="搜商家 / 产品 / 线路" autocomplete="off" />
+              </label>
+            </div>
+
+            <details class="brand-picker" open>
+              <summary>
+                <span>品牌勾选</span>
+                <strong id="brandPickedCount">0</strong>
+              </summary>
+              <div class="brand-actions">
+                <button id="selectAllBrands" type="button">全选</button>
+                <button id="clearAllBrands" type="button">清空</button>
+              </div>
+              <div id="brandChecks" class="brand-checks"></div>
+            </details>
+          </div>
+          <div id="radarGrid" class="radar-grid"></div>
+        </section>
+      </main>
+
+      <aside id="detail" class="detail-drawer" aria-label="产品详情">
+        <div class="detail-inner glass-panel">
+          <div class="detail-top">
+            <div>
+              <span id="detailTier" class="tier-pill">-</span>
+              <h2 id="detailName">选择一个产品</h2>
+              <p id="detailMeta">点击产品卡片或六维图，查看详细备注。</p>
+            </div>
+            <button id="closeDetail" class="icon-button" type="button" title="返回当前视图">
+              <span class="icon close" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div id="detailVerdict" class="detail-verdict"></div>
+          <div class="detail-actions">
+            <button id="detailCandidate" type="button">加入候选</button>
+            <button id="detailExclude" type="button">排除</button>
+          </div>
+          <div id="radarChart" class="radar-chart" aria-label="六维评分图"></div>
+          <div id="scoreBars" class="score-bars"></div>
+          <div class="detail-specs" id="detailSpecs"></div>
+          <div class="detail-notes">
+            <article>
+              <span>线路备注</span>
+              <p id="detailLine">-</p>
+            </article>
+            <article>
+              <span>上游备注</span>
+              <p id="detailUpstream">-</p>
+            </article>
+            <article>
+              <span>综合评价</span>
+              <p id="detailReview">-</p>
+            </article>
+          </div>
+          <div id="detailTags" class="detail-tags"></div>
+          <div id="detailSources" class="detail-sources"></div>
+        </div>
+      </aside>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
